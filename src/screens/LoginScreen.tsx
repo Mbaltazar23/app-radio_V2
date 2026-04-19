@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -21,6 +21,7 @@ type Props = {
 export default function LoginScreen({ visible, onClose, onLoginSuccess }: Props) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const passwordRef = useRef<TextInput>(null);
 
   const handleLogin = async () => {
     const user = await login(username, password);
@@ -48,17 +49,28 @@ export default function LoginScreen({ visible, onClose, onLoginSuccess }: Props)
           <TextInput
             style={styles.input}
             placeholder="Usuario"
+            placeholderTextColor="#94A3B8"
             value={username}
             onChangeText={setUsername}
             autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="next"
+            blurOnSubmit={false}
+            onSubmitEditing={() => passwordRef.current?.focus()}
           />
 
           <TextInput
+            ref={passwordRef}
             style={styles.input}
             placeholder="Contraseña"
+            placeholderTextColor="#94A3B8"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
+            secureTextEntry={true}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="done"
+            onSubmitEditing={handleLogin}
           />
 
           <TouchableOpacity style={styles.primaryButton} onPress={handleLogin}>
@@ -68,9 +80,6 @@ export default function LoginScreen({ visible, onClose, onLoginSuccess }: Props)
           <TouchableOpacity style={styles.secondaryButton} onPress={onClose}>
             <Text style={styles.secondaryText}>Cancelar</Text>
           </TouchableOpacity>
-
-          <Text style={styles.help}>Admin: admin / 123456</Text>
-          <Text style={styles.help}>User: user / 123456</Text>
         </View>
       </View>
     </Modal>
@@ -80,55 +89,55 @@ export default function LoginScreen({ visible, onClose, onLoginSuccess }: Props)
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: 'rgba(0, 0, 0, 0.52)',
     justifyContent: 'center',
     padding: 20,
   },
   box: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 18,
+    backgroundColor: 'rgba(7, 15, 45, 0.94)',
+    borderRadius: 24,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
-    marginBottom: 14,
-    color: '#111827',
+    fontSize: 26,
+    fontWeight: '800',
+    marginBottom: 16,
+    color: '#FFFFFF',
   },
   input: {
     borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    marginBottom: 10,
-    backgroundColor: '#fff',
+    borderColor: 'rgba(255,255,255,0.10)',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    marginBottom: 12,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    color: '#FFFFFF',
   },
   primaryButton: {
-    backgroundColor: '#2563eb',
-    paddingVertical: 13,
-    borderRadius: 10,
+    backgroundColor: '#1EA7E8',
+    paddingVertical: 14,
+    borderRadius: 14,
     marginTop: 4,
   },
   primaryText: {
     color: '#fff',
     textAlign: 'center',
-    fontWeight: '700',
+    fontWeight: '800',
+    fontSize: 16,
   },
   secondaryButton: {
-    backgroundColor: '#6b7280',
-    paddingVertical: 13,
-    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    paddingVertical: 14,
+    borderRadius: 14,
     marginTop: 10,
   },
   secondaryText: {
     color: '#fff',
     textAlign: 'center',
     fontWeight: '700',
-  },
-  help: {
-    marginTop: 8,
-    color: '#6b7280',
-    fontSize: 12,
+    fontSize: 16,
   },
 });

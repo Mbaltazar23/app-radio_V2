@@ -3,6 +3,7 @@ import {
   Alert,
   ImageBackground,
   StyleSheet,
+  Dimensions,
   Text,
   TouchableOpacity,
   View,
@@ -10,7 +11,13 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { clearSession, saveBackground } from '../services/storage';
 import { SessionUser } from '../types';
+
+const { width, height } = Dimensions.get('window');
+
 import LoginScreen from './LoginScreen';
+
+// Para usar el SVG como fondo puedes convertirlo a PNG o usar react-native-svg-transformer.
+// Si lo conviertes a PNG, reemplaza el require de abajo por tu asset final.
 
 type Props = {
   user: SessionUser | null;
@@ -43,15 +50,11 @@ export default function HomeScreen({
     }
 
     if (user.role !== 'admin') {
-      Alert.alert(
-        'Sin permisos',
-        'Solo el usuario admin puede subir y cambiar la imagen de fondo'
-      );
+      Alert.alert('Sin permisos', 'Solo el usuario admin puede subir y cambiar la imagen de fondo');
       return;
     }
 
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
     if (!permission.granted) {
       Alert.alert('Permiso requerido', 'Debes permitir acceso a la galería');
       return;
@@ -68,7 +71,6 @@ export default function HomeScreen({
     const uri = result.assets[0].uri;
     await saveBackground(uri);
     onBackgroundChanged(uri);
-
     Alert.alert('Correcto', 'Imagen de fondo actualizada');
   };
 
@@ -84,50 +86,38 @@ export default function HomeScreen({
       source={
         backgroundUri
           ? { uri: backgroundUri }
-          : { uri: 'https://picsum.photos/1200/2000' }
+          : require('../../assets/radio-castillo-fondo.png')
       }
-      style={styles.background}
-      resizeMode="cover"
+      style={{ flex: 1, width, height }}
+      imageStyle={{ width, height }}
+  resizeMode="contain"
     >
       <View style={styles.overlay}>
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.title}>Radio MB</Text>
-            <Text style={styles.subtitle}>
-              {isPlaying ? 'En reproducción' : 'Pausada'}
-            </Text>
-          </View>
+        <TouchableOpacity
+          style={styles.menuFab}
+          activeOpacity={0.85}
+          onPress={() => setMenuVisible(!menuVisible)}
+        >
+          <View style={styles.menuLine} />
+          <View style={styles.menuLine} />
+          <View style={styles.menuLine} />
+        </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.menuButton}
-            onPress={() => setMenuVisible(!menuVisible)}
-          >
-            <Text style={styles.menuButtonText}>Menú</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.centerBox}>
-          <Text style={styles.statusText}>
-            Estado radio: {isPlaying ? 'Reproduciendo' : 'Pausada'}
-          </Text>
-
-          <Text style={styles.statusText}>
-            Usuario: {user ? `${user.username} (${user.role})` : 'Invitado'}
+        <View style={styles.heroCard}>
+          <Text style={styles.title}>Radio en vivo</Text>
+          <Text style={styles.subtitle}>
+            {isPlaying ? 'Reproduciendo en vivo' : 'Radio pausada'}
           </Text>
 
           <TouchableOpacity style={styles.mainPlayButton} onPress={onToggleRadio}>
             <Text style={styles.mainPlayButtonText}>
-              {isPlaying ? 'Pausar radio' : 'Reproducir radio'}
+              {isPlaying ? 'Pausar' : 'Reproducir'}
             </Text>
           </TouchableOpacity>
-
-          <Text style={styles.note}>
-            La radio inicia al abrir la app. El login solo es para cambiar el fondo.
-          </Text>
         </View>
 
         {menuVisible && (
-          <View style={styles.dropdown}>
+          <View style={styles.dropdownPanel}>
             {!user ? (
               <TouchableOpacity
                 style={styles.dropdownItem}
@@ -175,88 +165,90 @@ export default function HomeScreen({
 const styles = StyleSheet.create({
   background: {
     flex: 1,
+    backgroundColor: '#04155F',
   },
+  backgroundImage: {
+  width: '100%',
+  height: undefined,
+  aspectRatio: 3367 / 6000,
+  alignSelf: 'center',
+},
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 22,
+    backgroundColor: 'rgba(1, 7, 35, 0.10)',
   },
-  header: {
-    marginTop: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  menuFab: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: 'rgba(2, 11, 52, 0.72)',
     alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10,
+  },
+  menuLine: {
+    width: 28,
+    height: 4,
+    borderRadius: 999,
+    backgroundColor: '#ffffff',
+    marginVertical: 3,
+  },
+  heroCard: {
+    marginTop: 430,
+    backgroundColor: 'rgba(126, 136, 196, 0.28)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+    borderRadius: 28,
+    paddingVertical: 28,
+    paddingHorizontal: 26,
   },
   title: {
-    color: '#fff',
-    fontSize: 30,
+    color: '#FFFFFF',
+    fontSize: 34,
     fontWeight: '800',
   },
   subtitle: {
-    color: '#e5e7eb',
-    marginTop: 4,
-    fontSize: 14,
-  },
-  menuButton: {
-    backgroundColor: '#1d4ed8',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-  },
-  menuButtonText: {
-    color: '#fff',
-    fontWeight: '700',
-  },
-  centerBox: {
-    marginTop: 30,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderRadius: 16,
-    padding: 18,
-  },
-  statusText: {
-    fontSize: 16,
-    color: '#111827',
-    marginBottom: 8,
+    color: '#F1F5F9',
+    fontSize: 18,
+    marginTop: 8,
   },
   mainPlayButton: {
-    backgroundColor: '#16a34a',
-    paddingVertical: 14,
-    borderRadius: 12,
-    marginTop: 12,
+    marginTop: 24,
+    alignSelf: 'flex-start',
+    backgroundColor: '#1EA7E8',
+    paddingHorizontal: 28,
+    paddingVertical: 18,
+    borderRadius: 20,
   },
   mainPlayButtonText: {
-    color: '#fff',
-    textAlign: 'center',
-    fontWeight: '700',
-    fontSize: 16,
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '800',
   },
-  note: {
-    marginTop: 12,
-    color: '#6b7280',
-    fontSize: 13,
-  },
-  dropdown: {
+  dropdownPanel: {
     position: 'absolute',
-    top: 80,
-    right: 20,
-    width: 220,
-    backgroundColor: '#ffffff',
-    borderRadius: 14,
-    paddingVertical: 8,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 8,
+    top: 106,
+    left: 20,
+    width: 250,
+    backgroundColor: 'rgba(7, 13, 36, 0.94)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
+    borderRadius: 20,
+    overflow: 'hidden',
   },
   dropdownItem: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: 'rgba(255,255,255,0.08)',
   },
   dropdownText: {
-    color: '#111827',
+    color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });
